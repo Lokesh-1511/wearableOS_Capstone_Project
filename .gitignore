@@ -1,0 +1,26 @@
+# Build artifacts
+build/
+build_*/
+*.elf
+*.bin
+*.hex
+*.lst
+*.map
+*.o
+*.d
+
+# Zephyr cache
+.cache/
+
+# IDE
+.vscode/
+.idea/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.swp
+*.swo
+*~

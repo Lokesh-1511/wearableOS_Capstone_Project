@@ -1,0 +1,186 @@
+Glucose Wearable – ZephyrOS Capstone Project
+
+Project Title
+Edge AI Enabled Body-Worn Device for Real-Time Glucose Monitoring
+
+Project Type
+Final-Year Capstone Project
+Embedded Systems, RTOS, BLE, Edge AI
+
+---
+
+1. Project Overview
+
+This project implements a product-oriented wearable glucose monitoring prototype using ZephyrOS on a microcontroller-based platform.
+
+The system performs on-device sensing, signal processing, and glucose estimation, and transmits glucose values to a mobile application using Bluetooth Low Energy (BLE).
+
+The design focuses on:
+
+* Real-time operation
+* Edge (on-device) computing
+* Low power consumption suitable for wearables
+* Modular RTOS-based architecture
+* Privacy-preserving data handling (no cloud, no storage)
+
+---
+
+2. Target Platform
+
+Operating System: ZephyrOS (v4.x)
+Target Board: nrf52840dk / nrf52840
+Programming Language: C
+Build System: west + CMake + Ninja
+IDE: VS Code
+Wireless Communication: Bluetooth Low Energy (BLE)
+
+---
+
+3. System Architecture
+
+Logical Data Flow:
+
+Mock NIR Sensor Data
+→ Signal Preprocessing
+→ Edge AI Inference
+→ BLE GATT Service
+→ Mobile Application
+
+All computation is performed on-device (edge).
+No cloud connectivity is used.
+
+---
+
+4. RTOS Task / Thread Architecture
+
+The system is implemented as a multi-threaded RTOS application using ZephyrOS.
+
+Threads used in the system:
+
+SensorThread
+Priority: High
+Responsibility:
+
+* Periodic execution (every 1 second)
+* Simulates NIR optical sensor readings
+* Generates mock raw sensor values
+* Sends data to PreprocessThread via Zephyr IPC
+
+PreprocessThread
+Priority: Medium
+Responsibility:
+
+* Receives raw sensor data
+* Performs simple filtering and normalization
+* Prepares features for inference
+* Sends processed data to EdgeAIThread
+
+EdgeAIThread
+Priority: Medium
+Responsibility:
+
+* Simulates Edge AI inference
+* Converts processed sensor data into glucose value (mg/dL)
+* Uses lightweight placeholder logic (mock ML)
+* Sends glucose value to BLEThread
+
+BLEThread
+Priority: Low
+Responsibility:
+
+* Initializes Zephyr Bluetooth stack
+* Implements a custom BLE GATT service
+* Sends glucose values via BLE notifications
+* Keeps BLE logic isolated from sensing and AI logic
+
+PowerManagerThread
+Priority: Lowest
+Responsibility:
+
+* Simulates wearable power management behavior
+* Uses sleep and idle awareness
+* Demonstrates battery-conscious design through logs
+
+Threads communicate using Zephyr IPC mechanisms such as message queues or FIFOs.
+
+---
+
+5. Bluetooth Architecture
+
+* Uses Zephyr Bluetooth stack
+* Implements a custom 128-bit UUID GATT service
+* One glucose characteristic
+* Glucose value represented as uint16 (mg/dL)
+* Notify-enabled characteristic
+* BLE updates are triggered only when new glucose values are produced
+* BLE logic is isolated from other system components
+
+---
+
+6. Power Management Strategy
+
+* Event-driven execution model
+* Periodic sleep using k_sleep()
+* No busy waiting
+* Idle-aware behavior
+* Designed for battery-powered wearable devices
+
+---
+
+7. Development Roadmap and Progress Tracking
+
+Phase 1 – RTOS Skeleton
+
+* Multi-threaded Zephyr application
+* Logging proves concurrent execution
+* Clean and modular thread structure
+
+Phase 2 – IPC Data Pipeline
+
+* Sensor to Preprocess communication
+* Preprocess to Edge AI communication
+* Structured data flow using Zephyr IPC
+
+Phase 3 – BLE Integration
+
+* Bluetooth stack initialization
+* Custom GATT service implementation
+* Glucose value notifications
+
+Phase 4 – Power Optimization
+
+* Power management thread
+* Low-power execution logs
+* Wearable-oriented execution behavior
+
+Phase 5 – Final Product Polish
+
+* Code cleanup and refactoring
+* Documentation completion
+* Demo-ready working prototype
+
+---
+
+8. Build Instructions
+
+From the glucose_wearable project directory:
+
+west build -b nrf52840dk/nrf52840 .
+
+---
+
+9. Notes
+
+* Sensor readings and AI inference are mocked initially.
+* The architecture supports future replacement with real sensors and ML models.
+* The project is designed for live demonstration and viva evaluation.
+* Focus is on system architecture and OS-level correctness, not clinical accuracy.
+
+---
+
+10. License
+
+Academic and Educational Use Only
+
+---
+
